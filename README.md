@@ -58,7 +58,8 @@ Then start a new session and send a message.
 
 ## Privacy
 
-It reads only the usage numbers Claude Code provides. It writes no files, changes nothing in your conversation,
+It reads only the usage numbers Claude Code provides. It keeps each session's last numbers in Claude Code's mod storage on your computer
+so the line can draw sooner. It changes nothing in your conversation,
 and contacts no outside service of its own. While the details panel is open, Claude Code counts tokens the same way `/context` does.
 The whole mod is a few hundred lines in [`hooks/`](hooks/), so you can read it before installing.
 
@@ -85,6 +86,9 @@ With this mod the figure is always above your message box.
 **When does auto-compact happen?**
 It depends on your model and settings. The meter reads the exact point from Claude Code and shows it as a percentage
 (96.7% on a 1M window with default buffer in the example above).
+
+**Why is the line missing in an old session?**
+The desktop app stops the process of an idle session, and mods run inside it. The line returns after your next message there.
 
 **How is this different from `/context`?**
 `/context` shows a snapshot when you ask. This stays on screen and updates while you work.

@@ -1,7 +1,7 @@
 import type { Register } from 'claude-code'
 
 // Context Meter: one line above the message box, and a details panel (Details button or /meter).
-// It only reads the app's own usage numbers. No files, no changes to your conversation.
+// It only reads the app's own usage numbers. It keeps each session's last numbers in the mod's storage; no changes to your conversation.
 // Opening the panel has the app count tokens the way /context does.
 
 // Plan limits in the panel: off, because the app already shows them. Set to true to bring them back.
@@ -38,6 +38,9 @@ let showTools = false
 let showMemory = false
 let narrow = false
 let chipBroken = false
+let asking = false
+let logged = false
+let savedMark = ''
 
 const short = (n: number) => {
   if (n >= 1_000_000) return `${+(n / 1_000_000).toFixed(2)}M`
@@ -182,13 +185,37 @@ function cardSvg() {
   )
 }
 
+// The last numbers of each session are kept, so the line can draw at once when it reloads
+async function remember($: any) {
+  const mark = `${tokens}:${compactAt}`
+  if (tokens === undefined || mark === savedMark) return
+  const id = await $.session.id()
+  await $.store.set(`last:${id}`, { tokens, size, compactAt: compactAt ?? null, categories: detail?.categories ?? [] })
+  savedMark = mark
+}
+
+async function recall($: any) {
+  try {
+    const id = await $.session.id()
+    const saved: any = await $.store.get(`last:${id}`)
+    if (!saved || tokens !== undefined) return
+    tokens = saved.tokens
+    size = saved.size
+    compactAt = saved.compactAt ?? undefined
+    detail = detail ?? { categories: saved.categories }
+    $.ui.invalidate('ui.render')
+  } catch {
+    // nothing saved yet
+  }
+}
+
 // detailed = also work out the per-category list
 async function refresh($: any, detailed: boolean) {
   try {
     // 'full' counts the same way /context does; 'summary' is a quick estimate on your PC
     const how = panelOpen ? 'full' : 'summary'
     const usage = await $.session.usage(detailed ? { breakdown: how } : undefined)
-    tokens = usage.context.tokens
+    tokens = usage.context.tokens ?? tokens
     size = usage.context.window
     limits = usage.rateLimits ?? []
 
@@ -212,9 +239,12 @@ async function refresh($: any, detailed: boolean) {
       warned = step
     }
 
-    $.ui.invalidate('ui.render')
-  } catch {
-    // figures not readable yet (very start of a session): keep the last ones
+    if (size) $.ui.invalidate('ui.render')
+    await remember($)
+  } catch (error) {
+    // keep the last numbers, and leave one note in the log for diagnosis
+    if (!logged) $.ui.log(`context-meter: could not read usage: ${error}`)
+    logged = true
   }
 }
 
@@ -228,8 +258,7 @@ async function openPanel($: any) {
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const result = await next(e)
-    await $.command.register({ name: 'meter', description: 'Open the context window panel', immediate: true })
-    await refresh($, true)
+    // The timer goes first, so no later failure can stop the updates
     if (!timer) {
       let ticks = 0
       timer = $.clock.every(5000, () => {
@@ -238,6 +267,41 @@ export const register: Register = on => {
         void refresh($, !panelOpen && ticks % 6 === 0)
       })
     }
+    await recall($)
+    await refresh($, false) // quick numbers first
+    void refresh($, true) // the per-category list follows
+    try {
+      await $.command.register({ name: 'meter', description: 'Open the context window panel', immediate: true })
+    } catch {
+      // another copy already registered /meter
+    }
+    return result
+  })
+
+  // A window opened or came back to this session: draw straight away
+  on('session.attach', async ($, e, next) => {
+    const result = await next(e)
+    await recall($)
+    await refresh($, false)
+    return result
+  })
+
+  // The app pushes new figures after each turn
+  on('session.measure', async ($, e, next) => {
+    tokens = e.context.tokens ?? tokens
+    size = e.context.window
+    $.ui.invalidate('ui.render')
+    return next(e)
+  })
+
+  // /clear empties the conversation: drop the old numbers
+  on('command.run', { command: 'clear' }, async ($, e, next) => {
+    const result = await next(e)
+    tokens = undefined
+    detail = undefined
+    warned = 0
+    savedMark = ''
+    void refresh($, true)
     return result
   })
 
@@ -251,6 +315,7 @@ export const register: Register = on => {
     $.ui.toast('Compacting now: older messages are being summarised')
     const result = await next(e)
     warned = 0
+    tokens = undefined // the old figure no longer applies
     void refresh($, true)
     return result
   }).catch(($, e, next) => next(e))
@@ -303,7 +368,18 @@ export const register: Register = on => {
 
   // One wide line above the message box (also the fallback when the chip has no room)
   on('ui.render', { component: 'AbovePrompt' }, ($, e, next) => {
-    if (!size || e.props.hasSurvey || (STYLE === 'chip' && !narrow)) return next(e)
+    if (e.props.hasSurvey || (STYLE === 'chip' && !narrow)) return next(e)
+    // No numbers yet: say so instead of leaving a gap, and ask for them
+    if (!size) {
+      if (!asking) {
+        asking = true
+        void refresh($, false).then(() => {
+          asking = false
+        })
+      }
+      const { Text } = $.ui.resolve(e)
+      return <Text dimColor>Context · reading…</Text>
+    }
     const elements: any = $.ui.resolve(e)
     const { Box, Text, Button, Svg } = elements
     const data = chipData()
