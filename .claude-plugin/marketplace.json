@@ -3,11 +3,21 @@
   "owner": {
     "name": "JossefHLV"
   },
+  "description": "Always-visible context window and auto-compact meter for Claude Code",
   "plugins": [
     {
       "name": "context-meter",
       "source": "./",
-      "description": "Context window and auto-compact meter above the message box"
+      "description": "Always-visible context window and auto-compact meter for Claude Code",
+      "keywords": [
+        "context-window",
+        "auto-compact",
+        "token-usage",
+        "context-management",
+        "claude-code",
+        "claude-code-mod",
+        "status-bar"
+      ]
     }
   ]
 }

@@ -1,5 +1,20 @@
 {
   "name": "context-meter",
   "version": "0.1.0",
-  "description": "Always-visible context window and auto-compact meter above the prompt"
+  "description": "Always-visible context window and auto-compact meter for Claude Code",
+  "author": {
+    "name": "JossefHLV",
+    "url": "https://github.com/JossefHLV"
+  },
+  "homepage": "https://github.com/JossefHLV/context-meter",
+  "repository": "https://github.com/JossefHLV/context-meter",
+  "keywords": [
+    "context-window",
+    "auto-compact",
+    "token-usage",
+    "context-management",
+    "claude-code",
+    "claude-code-mod",
+    "status-bar"
+  ]
 }

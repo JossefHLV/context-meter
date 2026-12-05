@@ -1,20 +1,94 @@
-# Context Meter
+# Context Meter for Claude Code
 
-A Claude Code mod that shows how full your context window is, and where auto-compact happens.
+**See your context window and auto-compact point all the time, right above the message box.**
+No typing `/context`. No surprise compaction.
 
-- One line above the message box: coloured usage bar, percentage, tokens, auto-compact point.
-- A details panel (click **Details**, or type `/meter`) with the breakdown by category.
-- Pop-up warnings as you get close to auto-compact.
+![Context Meter: a coloured context bar above the message box, and a details panel](assets/social-preview.png)
 
-It only reads the usage numbers the app provides, and writes no files. It contacts no outside service of its own;
-while the panel is open, the app counts tokens the same way `/context` does.
+## What you get
+
+### One line, always on screen
+
+![The meter line above the message box](assets/meter-line.png)
+
+- **Coloured bar** of what is filling your context window
+- **Percentage and token count**, for example `17%  165K / 1M`
+- **Auto-compact point** as a fixed percentage, marked on the bar
+- **Details** button on the right
+
+### Colour warnings as you fill up
+
+![The meter in blue, amber and red](assets/warning-states.png)
+
+The percentage is blue while there is room, amber from 70% of the way to auto-compact, and red from 90%.
+A pop-up notice also appears at 75% and 90% of the way there, and when compaction starts.
+
+### The full breakdown, one click away
+
+Click **Details** or type `/meter`.
+
+<img src="assets/details-panel.png" width="480" alt="Context window panel with messages, MCP tools, system tools, system prompt, skills, memory files and free space">
+
+Messages, MCP tools, system tools, system prompt, skills, memory files, auto-compact buffer and free space,
+with expandable lists of your MCP tools and memory files. The layout follows Claude Code's own context card.
+
+<sub>Images are rendered from the mod's own drawing code with sample numbers. Fonts and button styles can differ slightly in the app.</sub>
 
 ## Install
 
-Type this in Claude Code:
+In Claude Code:
 
 ```
 /plugin install context-meter --marketplace JossefHLV/context-meter
 ```
 
-Then start a new session. Needs Claude Code 2.1.326 or newer. Built for the Code tab of the Claude desktop app.
+Or from a terminal:
+
+```
+claude plugin marketplace add JossefHLV/context-meter
+claude plugin install context-meter@context-meter
+```
+
+Then start a new session and send a message.
+
+## Requirements
+
+- Claude Code **2.1.326 or newer** (the version that supports mods)
+- Built and used in the **Code tab of the Claude desktop app** on Windows. Other systems and the terminal have not been tested.
+
+## Privacy
+
+It reads only the usage numbers Claude Code provides. It writes no files, changes nothing in your conversation,
+and contacts no outside service of its own. While the details panel is open, Claude Code counts tokens the same way `/context` does.
+The whole mod is a few hundred lines in [`hooks/`](hooks/), so you can read it before installing.
+
+## Options
+
+Two switches at the top of [`hooks/register.tsx`](hooks/register.tsx):
+
+| Switch | Default | Other choice |
+|---|---|---|
+| `STYLE` | `'line'`, the wide line | `'chip'`, a small meter beside the message box |
+| `SHOW_PLAN` | `false` | `true` adds plan limits to the panel |
+
+## Uninstall
+
+```
+claude plugin uninstall context-meter@context-meter
+```
+
+## FAQ
+
+**How do I see how much context Claude Code has left?**
+With this mod the figure is always above your message box.
+
+**When does auto-compact happen?**
+It depends on your model and settings. The meter reads the exact point from Claude Code and shows it as a percentage
+(96.7% on a 1M window with default buffer in the example above).
+
+**How is this different from `/context`?**
+`/context` shows a snapshot when you ask. This stays on screen and updates while you work.
+
+---
+
+Unofficial community project. Not affiliated with or endorsed by Anthropic.
