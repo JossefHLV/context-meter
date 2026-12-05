@@ -89,6 +89,10 @@ It depends on your model and settings. The meter reads the exact point from Clau
 **How is this different from `/context`?**
 `/context` shows a snapshot when you ask. This stays on screen and updates while you work.
 
+## License
+
+[MIT](LICENSE)
+
 ---
 
 Unofficial community project. Not affiliated with or endorsed by Anthropic.
