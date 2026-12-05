@@ -1,0 +1,5 @@
+{
+  "name": "context-meter",
+  "version": "0.1.0",
+  "description": "Always-visible context window and auto-compact meter above the prompt"
+}

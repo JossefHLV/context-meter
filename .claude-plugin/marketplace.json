@@ -1,0 +1,13 @@
+{
+  "name": "context-meter",
+  "owner": {
+    "name": "JossefHLV"
+  },
+  "plugins": [
+    {
+      "name": "context-meter",
+      "source": "./",
+      "description": "Context window and auto-compact meter above the message box"
+    }
+  ]
+}
