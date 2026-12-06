@@ -84,8 +84,9 @@ claude plugin uninstall context-meter@context-meter
 With this mod the figure is always above your message box.
 
 **When does auto-compact happen?**
-It depends on your model and settings. The meter reads the exact point from Claude Code and shows it as a percentage
-(96.7% on a 1M window with default buffer in the example above).
+It depends on your model and your own auto-compact setting, and it can differ per model. The meter reads the window
+and the exact auto-compact point from Claude Code for each session, so a 600K setting shows `/ 600K` and a 1M model shows `/ 1M`,
+each with its own auto-compact percentage. Tested with 600K and 1M; other values are read the same way but have not been tried.
 
 **Why is the line missing in an old session?**
 The desktop app stops the process of an idle session, and mods run inside it. The line returns after your next message there.

@@ -1,7 +1,7 @@
 import type { Register } from 'claude-code'
 
 // Context Meter: one line above the message box, and a details panel (Details button or /meter).
-// It only reads the app's own usage numbers. It keeps each session's last numbers in the mod's storage; no changes to your conversation.
+// It only reads the app's own usage numbers. No files, no changes to your conversation.
 // Opening the panel has the app count tokens the way /context does.
 
 // Plan limits in the panel: off, because the app already shows them. Set to true to bring them back.
@@ -26,7 +26,8 @@ const WHITE = '#ececec'
 const PALETTE = [BLUE, ORANGE, TEAL, AMBER]
 
 let tokens: number | undefined
-let size = 0
+let size = 0 // the window the app measures against: honours your auto-compact window setting
+let haveWindow = false // true once `size` comes from the app's own breakdown
 let compactAt: number | undefined
 let compactOff = false
 let detail: any
@@ -201,6 +202,7 @@ async function recall($: any) {
     if (!saved || tokens !== undefined) return
     tokens = saved.tokens
     size = saved.size
+    haveWindow = true
     compactAt = saved.compactAt ?? undefined
     detail = detail ?? { categories: saved.categories }
     $.ui.invalidate('ui.render')
@@ -216,17 +218,21 @@ async function refresh($: any, detailed: boolean) {
     const how = panelOpen ? 'full' : 'summary'
     const usage = await $.session.usage(detailed ? { breakdown: how } : undefined)
     tokens = usage.context.tokens ?? tokens
-    size = usage.context.window
+    const liveWindow = usage.context.window
     limits = usage.rateLimits ?? []
 
     const found = usage.context.breakdown
     if (found) {
       detail = found
+      // maxTokens is the window the app itself uses (a 600K setting gives 600K, not the model's 1M)
+      size = found.maxTokens > 0 ? found.maxTokens : liveWindow
+      haveWindow = true
       compactOff = found.isAutoCompactEnabled === false
       compactAt = compactOff ? undefined : found.autoCompactThreshold
     }
 
     // Warn once at 75% and once at 90% of the way to auto-compact
+    if (!haveWindow) size = liveWindow // no breakdown yet: the model's own window, for now
     const limit = compactAt ?? size
     if (tokens !== undefined && limit > 0) {
       const close = (tokens / limit) * 100
@@ -268,8 +274,7 @@ export const register: Register = on => {
       })
     }
     await recall($)
-    await refresh($, false) // quick numbers first
-    void refresh($, true) // the per-category list follows
+    await refresh($, true) // with the breakdown, so the window is right from the first draw
     try {
       await $.command.register({ name: 'meter', description: 'Open the context window panel', immediate: true })
     } catch {
@@ -289,7 +294,7 @@ export const register: Register = on => {
   // The app pushes new figures after each turn
   on('session.measure', async ($, e, next) => {
     tokens = e.context.tokens ?? tokens
-    size = e.context.window
+    if (!haveWindow) size = e.context.window
     $.ui.invalidate('ui.render')
     return next(e)
   })
