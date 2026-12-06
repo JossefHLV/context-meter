@@ -21,7 +21,8 @@ No typing `/context`. No surprise compaction.
 ![The meter in blue, amber and red](assets/warning-states.png)
 
 The percentage is blue while there is room, amber from 70% of the way to auto-compact, and red from 90%.
-A pop-up notice also appears at 75% and 90% of the way there, and when compaction starts.
+It also asks Claude Code for a pop-up notice at 75% and 90% of the way there, and when compaction starts.
+Whether and where that pop-up shows depends on the app; it has not been confirmed in the desktop app, so rely on the colours.
 
 ### The full breakdown, one click away
 
