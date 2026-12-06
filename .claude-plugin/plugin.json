@@ -1,6 +1,6 @@
 {
   "name": "context-meter",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Always-visible context window and auto-compact meter for Claude Code",
   "author": {
     "name": "JossefHLV",

@@ -276,7 +276,7 @@ export const register: Register = on => {
     await recall($)
     await refresh($, true) // with the breakdown, so the window is right from the first draw
     try {
-      await $.command.register({ name: 'meter', description: 'Open the context window panel', immediate: true })
+      await $.command.register({ name: 'meter', description: 'Open the context window panel (or: /meter test, to try the pop-up)', argumentHint: '[test]', immediate: true })
     } catch {
       // another copy already registered /meter
     }
@@ -326,6 +326,11 @@ export const register: Register = on => {
   }).catch(($, e, next) => next(e))
 
   on('command.run', { command: 'meter' }, async ($, e, next) => {
+    // `/meter test` fires a pop-up, so you can see whether this app shows them
+    if (e.args.trim().toLowerCase() === 'test') {
+      $.ui.toast('Context Meter test: if you can see this, pop-ups work here')
+      return { text: 'Test pop-up sent. If no pop-up appeared, this app does not show them.' }
+    }
     await openPanel($)
     return {}
   })
